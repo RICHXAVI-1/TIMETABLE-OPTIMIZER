@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">
+                    <i class="fas fa-book me-2"></i>Courses
+                </h3>
+                <a href="{{ url_for('add_course') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i> Add Course
+                </a>
+            </div>
+            
+            {% if add or edit %}
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_course') if add else url_for('edit_course', id=course.id) }}">
+                    {{ form.csrf_token }}
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="code" class="form-label">Course Code</label>
+                            {{ form.code(class="form-control") }}
+                            {% if form.code.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.code.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <label for="title" class="form-label">Course Title</label>
+                            {{ form.title(class="form-control") }}
+                            {% if form.title.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.title.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="credits" class="form-label">Credits</label>
+                            {{ form.credits(class="form-control") }}
+                            {% if form.credits.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.credits.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="duration_hours" class="form-label">Duration (hours)</label>
+                            {{ form.duration_hours(class="form-control") }}
+                            {% if form.duration_hours.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.duration_hours.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="sessions_per_week" class="form-label">Sessions Per Week</label>
+                            {{ form.sessions_per_week(class="form-control") }}
+                            {% if form.sessions_per_week.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.sessions_per_week.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Lecturers</label>
+                        <div class="row">
+                            {% for subfield in form.lecturers %}
+                                <div class="col-md-4 mb-2">
+                                    <div class="form-check">
+                                        {{ subfield(class="form-check-input") }}
+                                        <label class="form-check-label" for="{{ subfield.id }}">
+                                            {{ subfield.label }}
+                                        </label>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.lecturers.errors %}
+                            <div class="text-danger">
+                                {% for error in form.lecturers.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i> {{ 'Add Course' if add else 'Update Course' }}
+                        </button>
+                        <a href="{{ url_for('courses') }}" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+            {% else %}
+            <div class="card-body">
+                {% if courses %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Title</th>
+                                <th>Credits</th>
+                                <th>Duration</th>
+                                <th>Sessions/Week</th>
+                                <th>Lecturers</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for course in courses %}
+                            <tr>
+                                <td><strong>{{ course.code }}</strong></td>
+                                <td>{{ course.title }}</td>
+                                <td>{{ course.credits }}</td>
+                                <td>{{ course.duration_hours }} hr</td>
+                                <td>{{ course.sessions_per_week }}</td>
+                                <td>
+                                    {% for lecturer in course.lecturers %}
+                                        <span class="badge bg-info mb-1">{{ lecturer.name }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">None assigned</span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('edit_course', id=course.id) }}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteCourseModal{{ course.id }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Delete Modal -->
+                                    <div class="modal fade" id="deleteCourseModal{{ course.id }}" tabindex="-1" aria-labelledby="deleteCourseModalLabel{{ course.id }}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="deleteCourseModalLabel{{ course.id }}">Confirm Delete</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    Are you sure you want to delete <strong>{{ course.code }}: {{ course.title }}</strong>?
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <form action="{{ url_for('delete_course', id=course.id) }}" method="POST">
+                                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-book fa-3x text-secondary mb-3"></i>
+                    <h5>No Courses Added Yet</h5>
+                    <p>Start by adding your first course using the button above.</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+    .time-slot {
+        height: 60px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    
+    .class-block {
+        border-radius: 4px;
+        padding: 8px;
+        font-size: 0.9rem;
+        overflow: hidden;
+    }
+    
+    .class-block:hover {
+        transform: scale(1.02);
+        z-index: 100;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">
+                    <i class="fas fa-table me-2"></i>Timetable
+                </h3>
+                <div>
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#generateModal">
+                        <i class="fas fa-magic me-1"></i> Generate Timetable
+                    </button>
+                    {% if entries %}
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#clearModal">
+                        <i class="fas fa-trash me-1"></i> Clear Timetable
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                {% if entries %}
+                <div class="table-responsive" id="timetable-container">
+                    <!-- Timetable will be rendered by JavaScript -->
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-alt fa-3x text-secondary mb-3"></i>
+                    <h5>No Timetable Generated Yet</h5>
+                    <p>Use the "Generate Timetable" button to create a new timetable.</p>
+                    <p class="text-muted">
+                        Make sure you have added courses, lecturers, and halls before generating a timetable.
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Generate Timetable Modal -->
+<div class="modal fade" id="generateModal" tabindex="-1" aria-labelledby="generateModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="generateModalLabel">Generate Timetable</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('generate') }}">
+                {{ form.csrf_token }}
+                <div class="modal-body">
+                    <p>
+                        This will use a genetic algorithm to generate an optimal timetable based on your 
+                        courses, lecturers, and halls data.
+                    </p>
+                    
+                    <div class="mb-3">
+                        <label for="population_size" class="form-label">Population Size</label>
+                        <div class="input-group">
+                            {{ form.population_size(class="form-control") }}
+                            <span class="input-group-text">individuals</span>
+                        </div>
+                        <div class="form-text">
+                            Larger population size may find better solutions but takes longer to process.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="generations" class="form-label">Number of Generations</label>
+                        <div class="input-group">
+                            {{ form.generations(class="form-control") }}
+                            <span class="input-group-text">generations</span>
+                        </div>
+                        <div class="form-text">
+                            More generations allow for better optimization but increase processing time.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="mutation_rate" class="form-label">Mutation Rate</label>
+                        <div class="input-group">
+                            {{ form.mutation_rate(class="form-control") }}
+                            <span class="input-group-text">%</span>
+                        </div>
+                        <div class="form-text">
+                            Higher mutation rates increase diversity but may slow convergence.
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        This process will clear any existing timetable and may take a few moments to complete.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-magic me-1"></i> Generate
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Clear Timetable Modal -->
+<div class="modal fade" id="clearModal" tabindex="-1" aria-labelledby="clearModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="clearModalLabel">Clear Timetable</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to clear the current timetable? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="POST" action="{{ url_for('clear_timetable') }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-1"></i> Clear Timetable
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/timetable.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,132 @@
+/* Custom CSS for University Timetable Generator */
+
+/* Add some padding to the page content for better readability */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Make footer stick to bottom */
+footer {
+    margin-top: auto;
+}
+
+/* Card styles */
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: none;
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    background-color: rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+/* Form control focus styles */
+.form-control:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 0.25rem rgba(66, 133, 244, 0.25);
+}
+
+/* Timetable specific styles */
+.timetable-day-header {
+    text-align: center;
+    font-weight: bold;
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.timetable-time-slot {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+/* For timetable view */
+.course-card {
+    border-radius: 4px;
+    margin-bottom: 5px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.course-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Custom icons for navbar */
+.navbar .nav-link i {
+    margin-right: 5px;
+}
+
+/* Make form labels bolder */
+.form-label {
+    font-weight: 500;
+}
+
+/* Round badges for a more modern look */
+.badge {
+    font-weight: 500;
+    border-radius: 50rem;
+    padding: 0.35em 0.65em;
+}
+
+/* Table styles */
+.table th {
+    font-weight: 600;
+}
+
+/* Custom button styling */
+.btn {
+    border-radius: 4px;
+    font-weight: 500;
+}
+
+/* Custom button focus */
+.btn:focus {
+    box-shadow: 0 0 0 0.25rem rgba(66, 133, 244, 0.25);
+}
+
+/* Custom styles for form elements */
+.form-check-input:checked {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+
+/* Modal styling */
+.modal-header {
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--bs-border-color);
+}
+
+/* Dashboard statistics card styles */
+.stats-card {
+    transition: all 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+}
+
+.stats-card i {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* Responsive adjustment for small screens */
+@media (max-width: 576px) {
+    .card-header {
+        flex-direction: column;
+        align-items: start !important;
+    }
+    
+    .card-header .btn {
+        margin-top: 1rem;
+        align-self: stretch;
+    }
+}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-cog me-2"></i>Time Settings
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('settings') }}">
+                    {{ form.csrf_token }}
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Time Range</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="start_time" class="form-label">Start Time (HH:MM)</label>
+                                        {{ form.start_time(class="form-control", placeholder="08:00") }}
+                                        {% if form.start_time.errors %}
+                                            <div class="text-danger">
+                                                {% for error in form.start_time.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        <div class="form-text">Format: 24-hour time (e.g., 08:00 for 8 AM)</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="end_time" class="form-label">End Time (HH:MM)</label>
+                                        {{ form.end_time(class="form-control", placeholder="15:00") }}
+                                        {% if form.end_time.errors %}
+                                            <div class="text-danger">
+                                                {% for error in form.end_time.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                        <div class="form-text">Format: 24-hour time (e.g., 15:00 for 3 PM)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Days of Week</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Select Available Days</label>
+                                        <div>
+                                            {% for subfield in form.days_of_week %}
+                                                <div class="form-check">
+                                                    {{ subfield(class="form-check-input") }}
+                                                    <label class="form-check-label" for="{{ subfield.id }}">
+                                                        {{ subfield.label }}
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                        {% if form.days_of_week.errors %}
+                                            <div class="text-danger">
+                                                {% for error in form.days_of_week.errors %}
+                                                    {{ error }}
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        These settings will be used as constraints when generating the timetable. Lectures will only be
+                        scheduled within these time ranges and on the selected days.
+                    </div>
+                    
+                    <div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-1"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
